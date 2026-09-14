@@ -1,0 +1,27 @@
+.at-mention-highlight {
+  border-radius: 4px;
+}
+
+/* 背景高亮模式(默认) —— body 上没有 .at-mention-mode-foreground 时生效 */
+body:not(.at-mention-mode-foreground) .at-mention-highlight {
+  padding: 0 0.15em;
+  background-color: hsla(var(--at-mention-hue), 70%, 48%, 0.32);
+}
+
+body.theme-dark:not(.at-mention-mode-foreground) .at-mention-highlight {
+  /* 深色主题的原始背景本身很暗,同样的透明度叠加上去会显得发暗发灰,
+     所以深色主题下用更高的透明度让颜色能透出来。 */
+  background-color: hsla(var(--at-mention-hue), 70%, 58%, 0.55);
+}
+
+/* 文字变色模式 —— body 上有 .at-mention-mode-foreground 时生效 */
+body.at-mention-mode-foreground .at-mention-highlight {
+  padding: 0;
+  color: hsl(var(--at-mention-hue), 70%, 38%);
+  font-weight: 600;
+}
+
+body.theme-dark.at-mention-mode-foreground .at-mention-highlight {
+  /* 深色背景需要更亮的文字颜色才能读清楚,浅色主题反过来需要更深的文字。 */
+  color: hsl(var(--at-mention-hue), 75%, 72%);
+}
