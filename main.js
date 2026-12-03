@@ -49,7 +49,36 @@ function hashString(str) {
 }
 
 const HIGHLIGHT_MODES = { BACKGROUND: 'background', FOREGROUND: 'foreground' };
-const DEFAULT_SETTINGS = { mode: HIGHLIGHT_MODES.BACKGROUND };
+const DEFAULT_SETTINGS = {
+  mode: HIGHLIGHT_MODES.BACKGROUND,
+  markdownStyle: true,
+  mermaidFit: true,
+};
+
+const APPEARANCE_CLASSES = {
+  active: 'obsidian-plugin-active',
+  markdownStyle: 'obsidian-plugin-markdown',
+  mermaidFit: 'obsidian-plugin-mermaid',
+};
+
+function normalizeSettings(saved) {
+  const data = saved && typeof saved === 'object' ? saved : {};
+  return {
+    mode: data.mode === HIGHLIGHT_MODES.FOREGROUND
+      ? HIGHLIGHT_MODES.FOREGROUND : HIGHLIGHT_MODES.BACKGROUND,
+    markdownStyle: typeof data.markdownStyle === 'boolean'
+      ? data.markdownStyle : DEFAULT_SETTINGS.markdownStyle,
+    mermaidFit: typeof data.mermaidFit === 'boolean'
+      ? data.mermaidFit : DEFAULT_SETTINGS.mermaidFit,
+  };
+}
+
+function applyAppearanceClasses(settings, doc, enabled = true) {
+  if (!doc || !doc.body) return;
+  for (const [key, name] of Object.entries(APPEARANCE_CLASSES)) {
+    doc.body.classList.toggle(name, enabled && (key === 'active' || settings[key]));
+  }
+}
 
 // 切换高亮方式时,在 <body> 上加/去掉这个 class,由 styles.css 里的规则决定
 // "背景高亮"还是"文字变色"具体怎么画。
@@ -309,11 +338,11 @@ try {
   ObsidianAPI = null;
 }
 
-let AtMentionHighlightPlugin;
+let ObsidianPlugin;
 if (ObsidianAPI) {
   const { Plugin, PluginSettingTab, Setting } = ObsidianAPI;
 
-  class AtMentionSettingTab extends PluginSettingTab {
+  class ObsidianPluginSettingTab extends PluginSettingTab {
     constructor(app, plugin) {
       super(app, plugin);
       this.plugin = plugin;
@@ -322,7 +351,32 @@ if (ObsidianAPI) {
     display() {
       const { containerEl } = this;
       containerEl.empty();
-      containerEl.createEl('h2', { text: '@提及自动高亮' });
+      containerEl.createEl('h2', { text: 'Markdown 与图表' });
+
+      new Setting(containerEl)
+        .setName('GitHub 风格 Markdown')
+        .setDesc('统一正文、标题、表格、代码和明暗配色；字号沿用 Obsidian 外观设置，实时预览表格保留原生尺寸测量。')
+        .addToggle((toggle) => toggle
+          .setValue(this.plugin.settings.markdownStyle)
+          .onChange(async (value) => {
+            this.plugin.settings.markdownStyle = value;
+            await this.plugin.saveSettings();
+          }));
+
+      new Setting(containerEl)
+        .setName('Mermaid 自适应')
+        .setDesc('按窗格宽度等比缩放图表，适配明暗主题并保留 Pele 缩放按钮。超宽图缩小后文字会变小。')
+        .addToggle((toggle) => toggle
+          .setValue(this.plugin.settings.mermaidFit)
+          .onChange(async (value) => {
+            this.plugin.settings.mermaidFit = value;
+            await this.plugin.saveSettings();
+          }));
+
+      containerEl.createEl('p', {
+        text: '样式不会消除实时预览滚动时的按需语法解析延迟。以阅读为主时，可按 ⌘E / Ctrl+E 切换阅读模式；插件不会更改默认打开模式。',
+      });
+      containerEl.createEl('h2', { text: '@提及高亮' });
 
       new Setting(containerEl)
         .setName('高亮方式')
@@ -342,10 +396,25 @@ if (ObsidianAPI) {
     }
   }
 
-  AtMentionHighlightPlugin = class extends Plugin {
+  ObsidianPlugin = class extends Plugin {
     async onload() {
-      this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
-      applyMentionModeClass(this.settings.mode, document);
+      this.settings = normalizeSettings(await this.loadData());
+      this.documents = new Set([document]);
+      this.app.workspace.iterateAllLeaves((leaf) => {
+        if (leaf.containerEl && leaf.containerEl.ownerDocument) {
+          this.documents.add(leaf.containerEl.ownerDocument);
+        }
+      });
+      this.applySettings();
+      this.registerEvent(this.app.workspace.on('window-open', (_workspaceWindow, win) => {
+        this.documents.add(win.document);
+        this.applySettings();
+      }));
+      this.registerEvent(this.app.workspace.on('window-close', (_workspaceWindow, win) => {
+        applyAppearanceClasses(this.settings, win.document, false);
+        applyMentionModeClass(HIGHLIGHT_MODES.BACKGROUND, win.document);
+        this.documents.delete(win.document);
+      }));
 
       if (CMView) {
         this.registerEditorExtension(buildMentionEditorExtension());
@@ -355,28 +424,41 @@ if (ObsidianAPI) {
         highlightMentionsInElement(el);
       });
 
-      this.addSettingTab(new AtMentionSettingTab(this.app, this));
+      this.addSettingTab(new ObsidianPluginSettingTab(this.app, this));
     }
 
     onunload() {
-      // 插件被禁用时把 body class 清干净,避免残留状态影响其它插件/主题。
-      applyMentionModeClass(HIGHLIGHT_MODES.BACKGROUND, document);
+      for (const doc of this.documents || []) {
+        applyMentionModeClass(HIGHLIGHT_MODES.BACKGROUND, doc);
+        applyAppearanceClasses(this.settings, doc, false);
+      }
+      if (this.documents) this.documents.clear();
+    }
+
+    applySettings() {
+      for (const doc of this.documents) {
+        applyMentionModeClass(this.settings.mode, doc);
+        applyAppearanceClasses(this.settings, doc);
+      }
     }
 
     async saveSettings() {
+      this.applySettings();
       await this.saveData(this.settings);
-      applyMentionModeClass(this.settings.mode, document);
     }
   };
 }
 
-module.exports = AtMentionHighlightPlugin || {};
+module.exports = ObsidianPlugin || {};
 module.exports.extractMentions = extractMentions;
 module.exports.mentionHueStyle = mentionHueStyle;
 module.exports.applyMentionModeClass = applyMentionModeClass;
 module.exports.MODE_BODY_CLASS = MODE_BODY_CLASS;
 module.exports.HIGHLIGHT_MODES = HIGHLIGHT_MODES;
 module.exports.DEFAULT_SETTINGS = DEFAULT_SETTINGS;
+module.exports.APPEARANCE_CLASSES = APPEARANCE_CLASSES;
+module.exports.normalizeSettings = normalizeSettings;
+module.exports.applyAppearanceClasses = applyAppearanceClasses;
 module.exports.hashString = hashString;
 module.exports.highlightMentionsInElement = highlightMentionsInElement;
 module.exports.findFrontmatterRange = findFrontmatterRange;

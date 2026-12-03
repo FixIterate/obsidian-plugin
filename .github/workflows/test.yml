@@ -1,0 +1,25 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 检查 JavaScript 语法
+        run: |
+          # 仅检查插件语法，不加载或修改 vault
+          node --check main.js
+      - name: 验证设置迁移、窗口生命周期与提及解析
+        run: |
+          # 执行 Node 内置测试，不需要安装依赖
+          node --test

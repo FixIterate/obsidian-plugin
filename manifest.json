@@ -1,9 +1,9 @@
 {
   "id": "at-mention-highlight",
-  "name": "@提及自动高亮",
-  "version": "1.3.0",
-  "minAppVersion": "0.15.0",
-  "description": "识别正文中的 @人名 提及,在阅读视图和编辑视图(Live Preview)下按人名内容自动计算颜色高亮,直到遇到空格/标点/换行为止;可在设置里切换背景高亮或文字变色。",
+  "name": "Obsidian Plugin",
+  "version": "1.4.0",
+  "minAppVersion": "1.15.1",
+  "description": "统一 Markdown 阅读样式、Mermaid 图表自适应及 @人名 提及高亮，支持独立外观开关和明暗主题。",
   "author": "linnzh",
   "isDesktopOnly": true
 }
