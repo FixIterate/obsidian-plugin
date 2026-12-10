@@ -294,3 +294,69 @@ body.theme-dark.obsidian-plugin-mermaid :is(.markdown-preview-view, .markdown-so
     display: none !important;
   }
 }
+
+/* Note properties: row-major columns follow YAML and keyboard navigation order.
+ * Use the component width so split panes and popouts adapt independently.
+ * Keep native field widgets, hidden properties, and collapsed content intact.
+ */
+body.obsidian-plugin-metadata .workspace-leaf-content[data-type="markdown"] .metadata-container {
+  --metadata-border-color: var(--gh-border, var(--background-modifier-border));
+  --metadata-background: var(--gh-surface, var(--background-secondary));
+  --metadata-divider-width: 0;
+  --metadata-property-radius: 6px;
+  --metadata-property-background-hover: var(--background-modifier-hover);
+  container: note-properties / inline-size;
+  padding: 12px;
+  margin-bottom: 1.5em;
+  border: 1px solid var(--metadata-border-color);
+  border-radius: 8px;
+  background: var(--metadata-background);
+}
+
+body.obsidian-plugin-metadata .workspace-leaf-content[data-type="markdown"] .metadata-properties-heading {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+body.obsidian-plugin-metadata .workspace-leaf-content[data-type="markdown"] .metadata-properties {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px 16px;
+  padding: 0;
+}
+
+body.obsidian-plugin-metadata .workspace-leaf-content[data-type="markdown"] .metadata-property {
+  --metadata-label-width: 8em;
+  min-width: 0;
+  padding: 4px 6px;
+  border-radius: 6px;
+  align-items: flex-start;
+}
+
+body.obsidian-plugin-metadata .workspace-leaf-content[data-type="markdown"] .metadata-property-key {
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+body.obsidian-plugin-metadata .workspace-leaf-content[data-type="markdown"] .metadata-property-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body.obsidian-plugin-metadata .workspace-leaf-content[data-type="markdown"] .metadata-property-value .metadata-input-longtext,
+body.obsidian-plugin-metadata .workspace-leaf-content[data-type="markdown"] .metadata-property-value .multi-select-pill-content {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+body.obsidian-plugin-metadata .workspace-leaf-content[data-type="markdown"] .metadata-add-button {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+}
+
+@container note-properties (min-width: 600px) {
+  body.obsidian-plugin-metadata .workspace-leaf-content[data-type="markdown"] .metadata-properties {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

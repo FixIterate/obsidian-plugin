@@ -53,12 +53,14 @@ const DEFAULT_SETTINGS = {
   mode: HIGHLIGHT_MODES.BACKGROUND,
   markdownStyle: true,
   mermaidFit: true,
+  metadataLayout: true,
 };
 
 const APPEARANCE_CLASSES = {
   active: 'obsidian-plugin-active',
   markdownStyle: 'obsidian-plugin-markdown',
   mermaidFit: 'obsidian-plugin-mermaid',
+  metadataLayout: 'obsidian-plugin-metadata',
 };
 
 function normalizeSettings(saved) {
@@ -70,6 +72,8 @@ function normalizeSettings(saved) {
       ? data.markdownStyle : DEFAULT_SETTINGS.markdownStyle,
     mermaidFit: typeof data.mermaidFit === 'boolean'
       ? data.mermaidFit : DEFAULT_SETTINGS.mermaidFit,
+    metadataLayout: typeof data.metadataLayout === 'boolean'
+      ? data.metadataLayout : DEFAULT_SETTINGS.metadataLayout,
   };
 }
 
@@ -376,6 +380,16 @@ if (ObsidianAPI) {
       containerEl.createEl('p', {
         text: '样式不会消除实时预览滚动时的按需语法解析延迟。以阅读为主时，可按 ⌘E / Ctrl+E 切换阅读模式；插件不会更改默认打开模式。',
       });
+      new Setting(containerEl)
+        .setName('元数据双栏')
+        .setDesc('笔记顶部属性以双栏展示，窄窗格自动切回单栏；适用于阅读和实时预览，保留原生编辑与折叠。')
+        .addToggle((toggle) => toggle
+          .setValue(this.plugin.settings.metadataLayout)
+          .onChange(async (value) => {
+            this.plugin.settings.metadataLayout = value;
+            await this.plugin.saveSettings();
+          }));
+
       containerEl.createEl('h2', { text: '@提及高亮' });
 
       new Setting(containerEl)

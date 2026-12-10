@@ -25,30 +25,32 @@ function documentWithClasses(...initial) {
 
 test('升级旧设置时保留文字高亮模式，并启用新增外观功能', () => {
   assert.deepEqual(normalizeSettings({ mode: 'foreground' }), {
-    mode: 'foreground', markdownStyle: true, mermaidFit: true,
+    mode: 'foreground', markdownStyle: true, mermaidFit: true, metadataLayout: true,
   });
 });
 
 test('显式关闭的功能不会在重新加载设置时被默认值覆盖', () => {
-  assert.deepEqual(normalizeSettings({ markdownStyle: false, mermaidFit: false }), {
-    mode: 'background', markdownStyle: false, mermaidFit: false,
+  assert.deepEqual(normalizeSettings({ markdownStyle: false, mermaidFit: false, metadataLayout: false }), {
+    mode: 'background', markdownStyle: false, mermaidFit: false, metadataLayout: false,
   });
 });
 
 test('损坏或不完整的持久化设置回退到有效值', () => {
-  for (const saved of [null, undefined, 'invalid', { mode: 'bad', markdownStyle: 'false', mermaidFit: 0 }]) {
+  for (const saved of [null, undefined, 'invalid', { mode: 'bad', markdownStyle: 'false', mermaidFit: 0, metadataLayout: 'false' }]) {
     assert.deepEqual(normalizeSettings(saved), {
-      mode: 'background', markdownStyle: true, mermaidFit: true,
+      mode: 'background', markdownStyle: true, mermaidFit: true, metadataLayout: true,
     });
   }
 });
 
-test('Markdown 与 Mermaid 开关独立，卸载只移除插件自己的类', () => {
+test('Markdown、Mermaid 与元数据开关独立，卸载只移除插件自己的类', () => {
   const doc = documentWithClasses('theme-dark', 'other-plugin');
   applyAppearanceClasses(normalizeSettings({ markdownStyle: false }), doc);
   assert.ok(!doc.classes.has(APPEARANCE_CLASSES.markdownStyle));
   assert.ok(doc.classes.has(APPEARANCE_CLASSES.mermaidFit));
-  applyAppearanceClasses(normalizeSettings({ mermaidFit: false }), doc);
+  assert.ok(doc.classes.has(APPEARANCE_CLASSES.metadataLayout));
+  applyAppearanceClasses(normalizeSettings({ mermaidFit: false, metadataLayout: false }), doc);
+  assert.ok(!doc.classes.has(APPEARANCE_CLASSES.metadataLayout));
   assert.ok(doc.classes.has(APPEARANCE_CLASSES.markdownStyle));
   assert.ok(!doc.classes.has(APPEARANCE_CLASSES.mermaidFit));
   applyAppearanceClasses(normalizeSettings({}), doc, false);
@@ -97,11 +99,13 @@ test('加载、保存和卸载同步所有窗口，关闭窗口后释放引用',
   handlers.get('window-open')({}, { document: added });
   assert.ok(added.classes.has(APPEARANCE_CLASSES.mermaidFit));
   plugin.settings.markdownStyle = false;
+  plugin.settings.metadataLayout = false;
   plugin.settings.mode = 'background';
   await plugin.saveSettings();
   for (const doc of [main, existing, added]) {
     assert.ok(!doc.classes.has(APPEARANCE_CLASSES.markdownStyle));
     assert.ok(!doc.classes.has(MODE_BODY_CLASS));
+    assert.ok(!doc.classes.has(APPEARANCE_CLASSES.metadataLayout));
     assert.ok(doc.classes.has(APPEARANCE_CLASSES.mermaidFit));
   }
   assert.equal(writes[0].markdownStyle, false);
