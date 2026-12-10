@@ -60,6 +60,8 @@ cp obsidian-plugin/main.js obsidian-plugin/styles.css obsidian-plugin/manifest.j
 
 ## 开发与验证
 
+Terminal 3.30.0 在 macOS 微信输入法下的中文标点与输入光标补丁维护在 [patches/terminal-ime](patches/terminal-ime/README.md)。这是单独安装的兼容补丁，包含热应用、持久化、恢复和应用内验证入口；安装本仓库主插件不会自动修改 Terminal。
+
 ```bash
 # 仅检查插件 JavaScript 语法，不修改任何文件
 node --check main.js

@@ -19,6 +19,8 @@ jobs:
         run: |
           # 仅检查插件语法，不加载或修改 vault
           node --check main.js
+          node --check patches/terminal-ime/ime-fix.js
+          node --check patches/terminal-ime/verify-in-obsidian.js
       - name: 验证设置迁移、窗口生命周期与提及解析
         run: |
           # 执行 Node 内置测试，不需要安装依赖
