@@ -30,7 +30,8 @@ body.theme-dark.at-mention-mode-foreground .at-mention-highlight {
 /* Markdown and Mermaid presentation. Body classes are managed by plugin settings. */
 
 body.obsidian-plugin-active {
-  --gh-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* Rendered text and nested table editors follow Obsidian's text font. */
+  --gh-font: var(--font-text);
   --gh-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 body.obsidian-plugin-active.theme-light {
@@ -66,8 +67,6 @@ body.obsidian-plugin-active.theme-dark {
   --gh-syntax-number: #79c0ff;
 }
 body.obsidian-plugin-markdown :is(.markdown-preview-view, .markdown-source-view.mod-cm6) {
-  --font-text: var(--gh-font);
-  --font-text-override: var(--gh-font);
   --font-monospace: var(--gh-mono);
   --font-monospace-override: var(--gh-mono);
   --background-primary: var(--gh-page);
